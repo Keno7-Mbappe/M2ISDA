@@ -10,6 +10,7 @@ SPEAKERS = [
     ("M. A. Aziz-Alaoui", ("LMAH — Le Havre Normandie", "LMAH — Le Havre Normandie"), "France", "aziz"),
     ("Hacène Djellout", ("Université Clermont Auvergne", "Clermont Auvergne University"), "France", "djellout"),
     ("Raluca Eftimie", ("Université Marie et Louis Pasteur", "Marie & Louis Pasteur University"), "France", "eftimie"),
+    ("Joseph Ngatchou-Wandji", ("Université de Lorraine", "University of Lorraine"), "France", ""),  # pas de photo : initiales
     ("El Houssine Azroul", ("Université Sidi Mohamed Ben Abdellah", "Sidi Mohamed Ben Abdellah University"), "Maroc", "elazroul"),
     ("Clément Manga", ("Université Assane Seck de Ziguinchor", "Assane Seck Ziguinchor University"), "Sénégal", "manga"),
     ("Legesse Lemecha Obsu", ("Adama Science and Technology University",) * 2, "Éthiopie", "lemecha"),

@@ -12,7 +12,8 @@ def index(request):
     ctx = {
         "icons": json.loads((Path(__file__).parent / "icons.json").read_text(encoding="utf-8")),
         "speakers": [
-            {"name": s[0], "aff": s[1], "country": (s[2], c.COUNTRIES[s[2]]), "img": c.P + s[3] + ".png"}
+            {"name": s[0], "aff": s[1], "country": (s[2], c.COUNTRIES[s[2]]), "img": c.P + s[3] + ".png" if s[3] else None,
+             "ini": "".join(w[0] for w in s[0].replace(".", " ").split()[:2]).upper()}
             for s in c.SPEAKERS
         ],
         "days": c.DAYS,

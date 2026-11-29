@@ -85,6 +85,21 @@ class SiteTests(TestCase):
         for name in ("Ramsès Djidjou-Demasse", "Daud Ali Aser", "Mogadishu University", "Le Havre Normandie"):
             self.assertIn(name, html_page)
 
+    def test_invited_speaker_without_photo_gets_a_monogram_card(self):
+        from .models import Participant
+        page = html.unescape(self.get("/").content.decode())
+        section = page[page.index('id="conferenciers" class="page"'):page.index('id="thematiques" class="page"')]
+        self.assertEqual(section.count('class="spk rv"'), 11)
+        self.assertEqual(section.count("<img"), 10)  # dix photos, un monogramme
+        card = section[section.index("Joseph Ngatchou-Wandji") - 400:section.index("Joseph Ngatchou-Wandji") + 400]
+        self.assertIn('class="spk-ini"', section)
+        self.assertIn(">JN</span>", section)
+        self.assertIn("Université de Lorraine", card)
+        self.assertIn("Onze conférenciers", section)
+        self.assertContains(self.get("/"), '<b data-count="11">11</b>', html=False)
+        self.assertEqual(Participant.objects.get(name="Joseph Ngatchou-Wandji").role, "invite")
+        self.assertIn("Joseph Ngatchou-Wandji", page[page.index('id="participants" class="page"'):page.index('id="programme" class="page"')])
+
     def test_healthz(self):
         self.assertEqual(self.get("/healthz").content, b"ok")
 
@@ -202,7 +217,7 @@ class ParticipantsDataTests(TestCase):
         amoud = Participant.objects.filter(institution="Université Amoud")
         self.assertEqual(amoud.count(), 10)
         self.assertEqual(Participant.objects.filter(country="SO").count(), 12)
-        self.assertEqual(Participant.objects.filter(role="participant").count(), 15)
+        self.assertEqual(Participant.objects.filter(role="participant").count(), 14)
         joseph = Participant.objects.get(name="Joseph Ngatchou-Wandji")
         self.assertEqual((joseph.institution, joseph.country), ("Université de Lorraine", "FR"))
         farah = Participant.objects.get(name="Abdoulrahman Farah")
@@ -362,7 +377,7 @@ class RolesTests(TestCase):
         self.assertEqual(Participant.objects.filter(role="stagiaire").count(), 4)
         self.assertEqual(Participant.objects.filter(role="doctorant").count(), 7)
         self.assertEqual(Participant.objects.filter(role="chercheur").count(), 6)
-        self.assertEqual(Participant.objects.filter(role="invite").count(), 10)
+        self.assertEqual(Participant.objects.filter(role="invite").count(), 11)
         # … mais la liste publique ne l'affiche pas : ni étiquette, ni filtre, ni couleur par statut
         page = html.unescape(self.client.get("/", secure=True).content.decode())
         section = page[page.index('id="participants" class="page"'):page.index('id="programme" class="page"')]

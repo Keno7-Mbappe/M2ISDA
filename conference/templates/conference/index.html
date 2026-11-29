@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="{% static 'conference/css/site.css' %}?v=20261121c">
+<link rel="stylesheet" href="{% static 'conference/css/site.css' %}?v=20261129a">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -136,7 +136,7 @@
   </div>
   <div class="stats stats--3 rv">
     <div><b data-count="3">3</b><span>{% t "journées" "days" %}</span></div>
-    <div><b data-count="10">10</b><span>{% t "conférenciers invités" "invited speakers" %}</span></div>
+    <div><b data-count="{{ speakers|length }}">{{ speakers|length }}</b><span>{% t "conférenciers invités" "invited speakers" %}</span></div>
     <div><b data-count="8">8</b><span>{% t "axes thématiques" "topic areas" %}</span></div>
   </div>
 </section>
@@ -187,11 +187,11 @@
 <section class="sec">
   <div class="head rv"><p class="kicker">{% t "Programme scientifique" "Scientific programme" %}</p>
     <h2>{% t "Conférenciers invités" "Invited speakers" %}</h2>
-    <p class="sub">{% t "Dix conférenciers venus de France, du Maroc, du Sénégal, d’Éthiopie et de Somalie." "Ten speakers from France, Morocco, Senegal, Ethiopia and Somalia." %}</p></div>
+    <p class="sub">{% t "Onze conférenciers venus de France, du Maroc, du Sénégal, d’Éthiopie et de Somalie." "Eleven speakers from France, Morocco, Senegal, Ethiopia and Somalia." %}</p></div>
   <ul class="spk-grid">
     {% for s in speakers %}
     <li class="spk rv" style="--d:{% widthratio forloop.counter0 1 50 %}ms">
-      <div class="spk-img"><img src="{% static s.img %}" alt="{{ s.name }}" width="224" height="224" loading="lazy"></div>
+      <div class="spk-img">{% if s.img %}<img src="{% static s.img %}" alt="{{ s.name }}" width="224" height="224" loading="lazy">{% else %}<span class="spk-ini" role="img" aria-label="{{ s.name }}">{{ s.ini }}</span>{% endif %}</div>
       <div class="spk-body"><h3>{{ s.name }}</h3><p>{% t s.aff.0 s.aff.1 %}</p><span class="chip">{% t s.country.0 s.country.1 %}</span></div>
     </li>
     {% endfor %}
@@ -516,6 +516,6 @@
 </footer>
 
 {{ tex|json_script:"tex-src" }}
-<script src="{% static 'conference/js/site.js' %}?v=20261121c" defer></script>
+<script src="{% static 'conference/js/site.js' %}?v=20261129a" defer></script>
 </body>
 </html>

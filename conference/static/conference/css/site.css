@@ -240,12 +240,14 @@ main{padding:0}
 .spk::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:linear-gradient(90deg,var(--royal),var(--sea),var(--gold),var(--verm));transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease)}
 .spk:hover::before{transform:none}
 .spk-img img{width:124px;height:124px;border-radius:50%;object-fit:cover;outline:1.5px dashed rgba(14,34,87,.3);outline-offset:5px;box-shadow:0 22px 36px -22px rgba(7,15,36,.7)}
+.spk-ini{display:grid;place-items:center;width:124px;height:124px;border-radius:50%;font-family:var(--display);font-style:italic;font-weight:500;font-size:42px;letter-spacing:-.01em;color:var(--ac,var(--navy));background:color-mix(in srgb,var(--ac,var(--navy)) 12%,var(--paper));box-shadow:0 0 0 3px var(--paper),0 0 0 5px color-mix(in srgb,var(--ac,var(--navy)) 65%,#fff),0 18px 30px -16px rgba(7,15,36,.6);transition:transform 1.1s var(--ease),box-shadow .5s}
+@media (hover:hover){.spk:hover .spk-ini{transform:scale(1.04);box-shadow:0 0 0 3px var(--paper),0 0 0 8px var(--ac,var(--navy)),0 24px 34px -16px rgba(7,15,36,.7)}}
 .spk-body{display:flex;flex-direction:column;gap:8px;flex:1}
 .spk h3{font-family:var(--display);font-size:24px;font-weight:600;line-height:1.12;color:var(--ink);letter-spacing:-.015em}
 .spk p{font-size:14.5px;line-height:1.5;color:var(--muted);flex:1}
 @media (min-width:640px){.spk-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:1280px){.spk-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.spk-img img{width:108px;height:108px}.spk h3{font-size:21px}}
-@media (max-width:420px){.spk{padding:20px 14px}.spk-img img{width:92px;height:92px}.spk h3{font-size:19px}}
+@media (min-width:1280px){.spk-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.spk-img img{width:108px;height:108px}.spk-ini{width:108px;height:108px;font-size:36px}.spk h3{font-size:21px}}
+@media (max-width:420px){.spk{padding:20px 14px}.spk-img img{width:92px;height:92px}.spk-ini{width:92px;height:92px;font-size:31px}.spk h3{font-size:19px}}
 
 /* ---------- dates : frise ---------- */
 .steps{position:relative;display:grid;padding-top:clamp(38px,5vw,70px)}
