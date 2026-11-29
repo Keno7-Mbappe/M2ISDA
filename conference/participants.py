@@ -23,6 +23,13 @@ def fold(text):
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
+def _searchable(text):
+    """Texte de recherche : « N’Djamena » se trouve aussi bien en tapant « n djamena » que « ndjamena »."""
+    plain = fold(re.sub(r"['’]", "", text or ""))
+    spaced = fold(text)
+    return spaced if spaced == plain else f"{spaced} {plain}"
+
+
 def sort_key(name):
     """Ordre alphabétique du nom, sans tenir compte d'un titre éventuel (Dr, Pr…)."""
     words = fold(name).split()
@@ -71,7 +78,7 @@ def participants_context():
             "letter": (sort_key(p.name)[:1] or "#").upper(),
             "inst": (p.institution, p.institution_en or p.institution),
             "country": (p.country_fr, p.country_en) if codes else None,
-            "search": fold(" ".join([p.name, p.institution, p.institution_en, p.country_fr, p.country_en, *codes])),
+            "search": _searchable(" ".join([p.name, p.institution, p.institution_en, p.country_fr, p.country_en, *codes])),
         })
         for code in codes:  # une personne rattachée à deux pays compte dans chacun
             info = COUNTRIES[code]
