@@ -65,8 +65,7 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 .brand-logos img+img{height:40px;padding-left:14px;border-left:1px solid var(--line-dk)}
 .brand:hover .brand-logos img:first-child{transform:scale(1.04)}
 .brand-txt{display:flex;flex-direction:column;line-height:1.1;min-width:0}
-.brand-txt b{font-family:var(--display);font-size:25px;font-weight:600;color:var(--ink);letter-spacing:-.01em;font-variation-settings:"opsz" 40}
-.brand-txt em{font-style:italic;color:var(--verm);font-weight:500}
+.brand-mark{display:block;align-self:flex-start;height:34px;width:auto}
 .brand-txt small{margin-top:3px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .top-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
 .lang{display:flex;position:relative;border:1.5px solid var(--line-dk);border-radius:999px;padding:2px}
@@ -429,7 +428,7 @@ html{scroll-padding-top:130px}
 .top{background:rgba(250,246,238,.86)}
 .top-in{height:58px}
 .brand-logos img{height:40px}.brand-logos img+img{height:35px}
-.brand-txt b{font-size:23px}
+.brand-mark{height:32px}
 .top-main{max-height:70px}
 
 /* menu : « dock » arrondi, une couleur par rubrique */

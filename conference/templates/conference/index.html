@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="{% static 'conference/css/site.css' %}?v=20261129a">
+<link rel="stylesheet" href="{% static 'conference/css/site.css' %}?v=20261207b">
 <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -35,7 +35,7 @@
         <img src="{% static 'conference/img/ud-logo.png' %}" alt="Université de Djibouti" width="59" height="52">
         <img src="{% static 'conference/img/lamo-logo.png' %}" alt="LAMO — Laboratoire d’Analyse, de Modélisation et d’Optimisation" width="82" height="44">
       </span>
-      <span class="brand-txt"><b>M2ISDA <em>2027</em></b><small>{% t "Université de Djibouti · Laboratoire LAMO" "University of Djibouti · LAMO Laboratory" %}</small></span>
+      <span class="brand-txt"><img class="brand-mark" src="{% static 'conference/img/logo-m2isda.webp' %}" alt="" width="640" height="124"><small>{% t "Université de Djibouti · Laboratoire LAMO" "University of Djibouti · LAMO Laboratory" %}</small></span>
     </a>
     <div class="top-right">
       <a class="pillinfo" href="#dates">{% t "19–21 janv. 2027" "19–21 Jan 2027" %}<b id="cd-mini">J−—</b></a>
@@ -516,6 +516,6 @@
 </footer>
 
 {{ tex|json_script:"tex-src" }}
-<script src="{% static 'conference/js/site.js' %}?v=20261129a" defer></script>
+<script src="{% static 'conference/js/site.js' %}?v=20261207b" defer></script>
 </body>
 </html>
