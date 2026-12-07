@@ -199,17 +199,19 @@ class ParticipantsDataTests(TestCase):
         self.assertEqual(Participant.objects.get(name="Omer Adam Farih").country, "SO")
         self.assertFalse(Participant.objects.filter(institution__icontains="préciser").exists())
 
-    def test_dpcr_managers_are_listed_once_as_an_institution(self):
+    def test_dpcs_managers_are_listed_once_as_an_institution(self):
         from .models import Participant
         dg = Participant.objects.get(name="Warsama Mouhoumed Bouh")
-        self.assertEqual((dg.institution, dg.institution_en, dg.country), ("DPCR — Directeur général", "DPCR — Director General", "DJ"))
+        self.assertEqual((dg.institution, dg.institution_en, dg.country), ("DPCS — Directeur général", "DPCS — Director General", "DJ"))
         ops = Participant.objects.get(name="Abdourahman Haroun")
-        self.assertEqual((ops.institution, ops.country), ("DPCR — Directeur des opérations", "DJ"))
+        self.assertEqual((ops.institution, ops.institution_en, ops.country),
+                         ("DPCS — Directeur des opérations", "DPCS — Director of Operations", "DJ"))
         page = html.unescape(self.client.get("/", secure=True).content.decode())
-        self.assertIn("DPCR — Directeur général", page)
+        self.assertIn("DPCS — Directeur général", page)
+        self.assertNotIn("DPCR —", page)
         from .participants import participants_context
         before = participants_context()["n_inst"]
-        Participant.objects.filter(institution__startswith="DPCR").delete()
+        Participant.objects.filter(institution__startswith="DPCS").delete()
         self.assertEqual(participants_context()["n_inst"], before - 1)
 
     def test_full_list_from_the_spreadsheet_is_seeded(self):
@@ -436,7 +438,7 @@ class TwoCountriesTests(TestCase):
 
     def test_a_person_with_two_countries_counts_in_each_of_them(self):
         page = html.unescape(self.client.get("/", secure=True).content.decode())
-        # France : 5 invités + 1 participant + 7 doctorants ; Djibouti : 6 enseignants-chercheurs + 4 stagiaires + 2 DPCR + 7 doctorants
+        # France : 5 invités + 1 participant + 7 doctorants ; Djibouti : 6 enseignants-chercheurs + 4 stagiaires + 2 DPCS + 7 doctorants
         self.assertRegex(page, r'data-q-fr="France"[^>]*>France<b>13</b>')
         self.assertRegex(page, r'data-q-fr="Djibouti"[^>]*>Djibouti<b>19</b>')
         self.assertContains(self.client.get("/", secure=True), '<b>8</b> <span data-en="countries">pays</span>', html=False)
