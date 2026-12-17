@@ -53,9 +53,9 @@ class SiteTests(TestCase):
         page = html.unescape(self.get("/").content.decode())
         section = page[page.index('id="participants" class="page"'):page.index('id="programme" class="page"')]
         names = re.findall(r'<b class="prow-name">(.*?)</b>', section)
-        self.assertEqual(len(names), 43)
+        self.assertEqual(len(names), 49)
         self.assertEqual(names, sorted(names, key=sort_key))
-        self.assertEqual(names[:3], ["Abdikani Mohamed Aden", "Abdirahim Mohamed Muhumed", "Abdisalam Hassan"])
+        self.assertEqual(names[:3], ["Abdikani Mohamed Aden", "Abdirahim Mohamed Muhumed", "Abdirahman Elmi"])
         self.assertIn("Dr Doualeh Ali", names)
         self.assertNotIn("<img", section)
         self.assertIn('id="psearch"', section)
@@ -65,9 +65,9 @@ class SiteTests(TestCase):
         page = html.unescape(self.get("/").content.decode())
         section = page[page.index('id="participants" class="page"'):page.index('id="programme" class="page"')]
         self.assertIn('class="world-dots world-dots--on"', section)
-        self.assertEqual(section.count('<button type="button" class="pin'), 8)
+        self.assertEqual(section.count('<button type="button" class="pin'), 9)
         self.assertEqual(section.count('class="pin pin--host"'), 1)
-        for pays in ("France", "Maroc", "Sénégal", "Éthiopie", "Somalie", "Djibouti", "Tchad", "Kenya"):
+        for pays in ("France", "Maroc", "Sénégal", "Éthiopie", "Somalie", "Djibouti", "Tchad", "Kenya", "Guinée"):
             self.assertIn(f'data-q-fr="{pays}"', section)
 
     def test_lamo_and_university_logos_present(self):
@@ -115,6 +115,24 @@ class SiteTests(TestCase):
         self.assertNotIn("Modele de resume", text)  # ancien modèle sans accents
         page = html.unescape(self.get("/").content.decode())
         self.assertIn(r"\usepackage{lmodern}", page)  # le code affiché sur la page est le même modèle
+
+    def test_poster_template_is_offered_in_the_submission_section(self):
+        import zipfile
+        page = html.unescape(self.get("/").content.decode())
+        section = page[page.index('id="soumission" class="page"'):page.index('id="partenaires" class="page"')]
+        self.assertIn("Modèle de poster", section)
+        self.assertIn("Télécharger le modèle de poster", section)
+        self.assertLess(section.index("Modèle de poster"), section.index("Affiche de la conférence"))
+        link = re.search(r'href="([^"]*M2ISDA_2027_modele_poster[^"]*\.docx)"', section)
+        self.assertIsNotNone(link)
+        self.assertIn("download", section[link.start() - 40:link.end() + 40])
+        path = Path(__file__).parent / "static" / "conference" / "downloads" / "M2ISDA_2027_modele_poster.docx"
+        self.assertTrue(zipfile.is_zipfile(path))  # un vrai fichier Word
+        with zipfile.ZipFile(path) as z:
+            self.assertIn("word/document.xml", z.namelist())
+        self.assertTrue(link.group(1).endswith(".docx"))
+        # le modèle de résumé reste en place
+        self.assertIn("M2ISDA_2027_modele_resume.docx", section)
 
     def test_header_shows_the_conference_logo(self):
         page = self.get("/").content.decode()
@@ -201,7 +219,7 @@ class SiteTests(TestCase):
 class ParticipantsDataTests(TestCase):
     def test_initial_list_is_seeded(self):
         from .models import Participant
-        self.assertEqual(Participant.objects.count(), 43)
+        self.assertEqual(Participant.objects.count(), 49)
 
     def test_instad_director_is_listed(self):
         from .models import Participant
@@ -240,13 +258,31 @@ class ParticipantsDataTests(TestCase):
         from .models import Participant
         amoud = Participant.objects.filter(institution="Université Amoud")
         self.assertEqual(amoud.count(), 10)
-        self.assertEqual(Participant.objects.filter(country="SO").count(), 12)
-        self.assertEqual(Participant.objects.filter(role="participant").count(), 15)
+        self.assertEqual(Participant.objects.filter(country="SO").count(), 14)
+        self.assertEqual(Participant.objects.filter(role="participant").count(), 21)
         joseph = Participant.objects.get(name="Joseph Ngatchou-Wandji")
         self.assertEqual((joseph.institution, joseph.country), ("Université de Lorraine", "FR"))
         farah = Participant.objects.get(name="Abdoulrahman Farah")
         self.assertEqual((farah.institution, farah.country, farah.country2), ("Université de Lorraine", "FR", "DJ"))
         self.assertEqual(Participant.objects.get(name="Mustafe Aden Muhumed").institution, "Université de Hargeisa")
+
+    def test_december_list_adds_six_people_including_the_first_from_guinea(self):
+        from .models import Participant
+        for name, inst, country in (
+            ("Nadifo Ismail Ahmed", "INSPD — Ministère de la Santé", "DJ"),
+            ("Abdourahman Djama Guedi", "INSPD — Ministère de la Santé", "DJ"),
+            ("Abdirahman Elmi", "CERD", "DJ"),
+            ("Hamse", "Université de Hargeisa", "SO"),
+            ("Hamda Jama Yousuf", "Université de Burao (ORCC)", "SO"),
+            ("Pierre Claver Yameogo", "Institut Supérieur de Technologie de Mamou", "GN"),
+        ):
+            p = Participant.objects.get(name=name)
+            self.assertEqual((p.institution, p.country, p.role), (inst, country, "participant"), name)
+        mamou = Participant.objects.get(name="Pierre Claver Yameogo")
+        self.assertEqual((mamou.institution_en, mamou.country_fr, mamou.country_en), ("Higher Institute of Technology of Mamou", "Guinée", "Guinea"))
+        page = html.unescape(self.client.get("/", secure=True).content.decode())
+        self.assertIn('data-q-fr="Guinée"', page)
+        self.assertEqual(Participant.objects.filter(name__in=("Nadifo Ismail Ahmed", "Abdourahman Djama Guedi", "Abdirahman Elmi")).count(), 3)
 
     def test_new_participant_appears_on_the_page_and_the_map(self):
         from .models import Participant
@@ -254,7 +290,7 @@ class ParticipantsDataTests(TestCase):
         page = html.unescape(self.client.get("/", secure=True).content.decode())
         self.assertIn("Zoé Tremblay", page)
         self.assertIn('data-q-fr="Canada"', page)
-        self.assertEqual(page.count('class="prow"'), 44)
+        self.assertEqual(page.count('class="prow"'), 50)
 
     def test_titles_do_not_disturb_alphabetical_order(self):
         from .participants import sort_key
@@ -332,7 +368,7 @@ class DashboardTests(TestCase):
         self.assertRedirects(response, "/admin/", fetch_redirect_response=False)
         page = html.unescape(self.get("/admin/").content.decode())
         self.assertIn("Ramsès Djidjou-Demasse", page)
-        self.assertEqual(page.count("<tr data-s="), 43)
+        self.assertEqual(page.count("<tr data-s="), 49)
 
     def test_open_redirect_is_not_possible(self):
         response = self.post("/admin/connexion/", {"username": "chef", "password": self.PWD, "next": "https://evil.example/"})
@@ -377,7 +413,7 @@ class DashboardTests(TestCase):
         response = self.get("/admin/participants/export.csv")
         text = response.content.decode("utf-8-sig")
         self.assertIn("text/csv", response["Content-Type"])
-        self.assertEqual(len(text.strip().splitlines()), 44)
+        self.assertEqual(len(text.strip().splitlines()), 50)
         self.assertIn("Ramsès Djidjou-Demasse;IRD — MIVEGEC;;France;Conférencier invité", text)
 
     def test_logout_requires_post(self):
@@ -410,7 +446,7 @@ class RolesTests(TestCase):
         for gone in ('class="role', "rchip", "data-role", "Stagiaire (master)", "Conférencier invité", "Enseignants-chercheurs",
                      "Doctorants", "Autres participants", "Filtrer par statut"):
             self.assertNotIn(gone, section)
-        self.assertEqual(section.count('class="prow"'), 43)
+        self.assertEqual(section.count('class="prow"'), 49)
 
     def test_search_finds_names_with_an_apostrophe_with_or_without_it(self):
         from .participants import participants_context
@@ -434,7 +470,7 @@ class RolesTests(TestCase):
 
     def test_map_links_every_country_to_the_host_with_an_arc(self):
         page = html.unescape(self.client.get("/", secure=True).content.decode())
-        self.assertEqual(page.count('class="world-arc"'), 7)  # 8 pays, dont le pays hôte
+        self.assertEqual(page.count('class="world-arc"'), 8)  # 9 pays, dont le pays hôte
 
     def test_role_codes_from_text(self):
         from .forms import role_code
@@ -460,10 +496,10 @@ class TwoCountriesTests(TestCase):
 
     def test_a_person_with_two_countries_counts_in_each_of_them(self):
         page = html.unescape(self.client.get("/", secure=True).content.decode())
-        # France : 5 invités + 1 participant + 7 doctorants ; Djibouti : 6 enseignants-chercheurs + 4 stagiaires + 2 DPCS + 1 INSTAD + 7 doctorants
+        # France : 5 invités + 1 participant + 7 doctorants ; Djibouti : 6 enseignants-chercheurs + 4 stagiaires + 2 DPCS + 1 INSTAD + 3 INSPD/CERD + 7 doctorants
         self.assertRegex(page, r'data-q-fr="France"[^>]*>France<b>13</b>')
-        self.assertRegex(page, r'data-q-fr="Djibouti"[^>]*>Djibouti<b>20</b>')
-        self.assertContains(self.client.get("/", secure=True), '<b>8</b> <span data-en="countries">pays</span>', html=False)
+        self.assertRegex(page, r'data-q-fr="Djibouti"[^>]*>Djibouti<b>23</b>')
+        self.assertContains(self.client.get("/", secure=True), '<b>9</b> <span data-en="countries">pays</span>', html=False)
 
     def test_codes_ignore_duplicates_and_unknown_codes(self):
         from .models import Participant

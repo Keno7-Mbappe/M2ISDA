@@ -471,6 +471,13 @@
     <div class="code-body" tabindex="0" role="region" aria-label="LaTeX">{% for ln in tex_lines %}<div class="ln"><span class="no">{{ ln.no }}</span>{% for kind, txt in ln.parts %}<span class="t-{{ kind }}">{{ txt }}</span>{% endfor %}</div>{% endfor %}</div>
   </details>
 
+  <h3 class="subh rv">{% t "Modèle de poster" "Poster template" %}</h3>
+  <div class="card rv">
+    <h3>Word</h3>
+    <p>{% t "Document .docx au format A3 portrait pour les communications par affiche : en-tête de la conférence, titre, auteurs et affiliations, huit rubriques (introduction, objectifs, modèle mathématique, données, méthodes, résultats, discussion, conclusion), références et remerciements." "A .docx document in A3 portrait format for poster presentations: conference header, title, authors and affiliations, eight sections (introduction, objectives, mathematical model, data, methods, results, discussion, conclusion), references and acknowledgements." %}</p>
+    <div class="btnrow"><a class="btn btn--primary btn--sm" href="{% static 'conference/downloads/M2ISDA_2027_modele_poster.docx' %}" download>{% t "Télécharger le modèle de poster" "Download the poster template" %}</a></div>
+  </div>
+
   <h3 class="subh rv">{% t "Affiche de la conférence" "Conference poster" %}</h3>
   <figure class="poster rv">
     <img id="poster-fr" src="{% static 'conference/img/affiche-invites-fr.jpg' %}" alt="Affiche M2ISDA 2027 : les conférenciers invités" width="1024" height="1280" loading="lazy">
